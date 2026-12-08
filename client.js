@@ -136,6 +136,7 @@
         'reader.catalog': '目录',
         'reader.themeAction': '主题',
         'reader.theme': '阅读主题',
+        'reader.theme.auto': '跟随应用',
         'reader.theme.light': '浅色',
         'reader.theme.dark': '深色',
         'reader.theme.paper': '纸书',
@@ -272,6 +273,7 @@
         'reader.catalog': 'Chapters',
         'reader.themeAction': 'Theme',
         'reader.theme': 'Reading theme',
+        'reader.theme.auto': 'Follow app',
         'reader.theme.light': 'Light',
         'reader.theme.dark': 'Dark',
         'reader.theme.paper': 'Paper',
@@ -292,16 +294,16 @@
       // ---------------------------------------------------------------------
       // Small helpers
       // ---------------------------------------------------------------------
-      const READER_THEMES = ['light', 'dark', 'paper'];
+      const READER_THEMES = ['auto', 'light', 'dark', 'paper'];
       const readerThemeListeners = new Set();
-      let readerTheme = 'light';
+      let readerTheme = 'auto';
       try {
         const savedTheme = global.localStorage.getItem(READER_THEME_KEY);
         if (READER_THEMES.includes(savedTheme)) readerTheme = savedTheme;
       } catch {}
 
       function applyReaderTheme(value) {
-        readerTheme = READER_THEMES.includes(value) ? value : 'light';
+        readerTheme = READER_THEMES.includes(value) ? value : 'auto';
         readerThemeListeners.forEach((notify) => notify());
       }
 
@@ -321,6 +323,14 @@
 
       const READING_CSS = `
         [data-weread-reader] {
+          --weread-toolbar: var(--dsw-alias-bg-layer-1, Canvas);
+          --weread-highlight: var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.14));
+          --weread-choice-selected-bg: var(--dsw-alias-label-primary, CanvasText);
+          --weread-choice-selected-ink: var(--dsw-alias-bg-layer-1, Canvas);
+          background-color: var(--dsw-alias-bg-layer-1, Canvas);
+          color: var(--dsw-alias-label-primary, CanvasText);
+        }
+        [data-weread-reader]:where(:not([data-weread-reader="auto"])) {
           color-scheme: only light;
           --dsw-alias-bg-layer-1: #fcfcfb;
           --dsw-alias-label-primary: #222220;
@@ -328,14 +338,6 @@
           --dsw-alias-border-l2: #ddddd7;
           --weread-toolbar: #f5f5f1;
           --weread-highlight: #e9e9e3;
-          --weread-choice-selected-bg: var(--dsw-alias-label-primary);
-          --weread-choice-selected-ink: var(--dsw-alias-bg-layer-1);
-          background-color: var(--dsw-alias-bg-layer-1);
-          color: var(--dsw-alias-label-primary);
-        }
-        [data-weread-reader="light"] {
-          --weread-action-ink: var(--dsw-alias-label-secondary, var(--dsw-alias-label-tertiary));
-          --weread-action-hover: var(--dsw-alias-interactive-bg-hover, var(--weread-highlight));
         }
         [data-weread-reader="dark"] {
           color-scheme: only dark;
@@ -355,7 +357,7 @@
           --weread-highlight: #e8dac0;
         }
         [data-weread-reader] :focus-visible {
-          outline: 2px solid var(--dsw-alias-label-primary);
+          outline: 2px solid var(--dsw-alias-label-primary, CanvasText);
           outline-offset: 2px;
         }
         .weread-reader-action {
@@ -367,7 +369,7 @@
           border: 0;
           border-radius: var(--dsw-radius-sm, 6px);
           background: transparent;
-          color: var(--weread-action-ink, var(--dsw-alias-label-tertiary));
+          color: var(--dsw-alias-label-tertiary, CanvasText);
           font: inherit;
           font-size: 12px;
           white-space: nowrap;
@@ -375,8 +377,8 @@
         }
         .weread-reader-action:hover:not(:disabled),
         .weread-reader-theme[open] > summary {
-          background: var(--weread-action-hover, var(--weread-highlight));
-          color: var(--dsw-alias-label-primary);
+          background: var(--weread-highlight);
+          color: var(--dsw-alias-label-primary, CanvasText);
         }
         .weread-reader-action--icon { inline-size: 34px; padding-inline: 0; }
         .weread-reader-theme { position: relative; }
@@ -484,6 +486,10 @@
       // 按钮主体仍用 React 内联样式；hover 态用这些命名空间 class 覆盖，
       // 背景/边框需要 !important，因为内联样式优先级高于普通选择器。
       const BUTTON_CSS = `
+        .weread-input::placeholder {
+          color: var(--dsw-alias-label-secondary, CanvasText);
+          opacity: 1;
+        }
         .weread-btn {
           transition: background-color .15s ease, color .15s ease, border-color .15s ease,
             box-shadow .15s ease, filter .15s ease, opacity .15s ease, transform .12s ease;
@@ -497,7 +503,7 @@
 
         /* 幽灵 / 描边按钮：hover 淡色背景 + 边框加深 */
         .weread-btn--ghost:hover:not(:disabled) {
-          background-color: var(--weread-action-hover, var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.14)))) !important;
+          background-color: var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.14))) !important;
           border-color: var(--dsw-alias-label-tertiary, rgba(0,0,0,.42)) !important;
         }
         .weread-btn--ghost:active:not(:disabled) {
@@ -506,12 +512,12 @@
 
         /* 图标按钮：hover 淡色背景 */
         .weread-btn--icon:hover:not(:disabled) {
-          background-color: var(--weread-action-hover, var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.14)))) !important;
+          background-color: var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.14))) !important;
         }
 
         /* 分段选择器透明胶囊：hover 淡色背景 */
         .weread-btn--option:hover:not(:disabled) {
-          background-color: var(--weread-action-hover, var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16)))) !important;
+          background-color: var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.16))) !important;
         }
 
         /* 实心 / 主色按钮：hover 微暗 */
@@ -519,7 +525,7 @@
         .weread-btn--solid:active:not(:disabled) { filter: brightness(.86); }
 
         .weread-btn--book-row:hover:not(:disabled) {
-          background-color: var(--weread-action-hover, var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.10)))) !important;
+          background-color: var(--weread-highlight, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.10))) !important;
         }
         .weread-btn--tile > .weread-book-cover {
           box-shadow: 0 2px 7px rgba(0,0,0,.14);
@@ -590,10 +596,10 @@
           background-color: currentColor;
         }
         .weread-setup-toggle > input:checked + .weread-setup-toggle__track {
-          --weread-switch-fill: var(--dsw-alias-button-primary-fill, #247bbf);
+          --weread-switch-fill: var(--dsw-alias-button-primary-fill, Highlight);
           border-color: var(--weread-switch-fill);
           background-color: var(--weread-switch-fill);
-          color: var(--dsw-alias-bg-layer-1, Canvas);
+          color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-1, HighlightText));
         }
         .weread-setup-toggle > input:checked + .weread-setup-toggle__track::before {
           inset-inline-start: calc(100% - 18px);
@@ -688,7 +694,7 @@
 
         /* 目录章节项 */
         .weread-toc-item:hover {
-          background-color: var(--weread-action-hover, var(--weread-highlight, rgba(127,127,127,.14))) !important;
+          background-color: var(--weread-highlight, rgba(127,127,127,.14)) !important;
         }
       `;
 
@@ -1203,6 +1209,7 @@
               ? h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 12, width: '100%' } },
                   h('div', { style: { ...styles.muted, fontSize: 12, textAlign: 'center' } }, t('home.otpHint')),
                   h('input', {
+                    className: 'weread-input',
                     type: 'text',
                     inputMode: 'numeric',
                     maxLength: 4,
@@ -1210,7 +1217,7 @@
                     placeholder: t('home.otpPlaceholder'),
                     onChange: (e) => setOtp(String((e && e.target && e.target.value) || '').replace(/\D/g, '').slice(0, 4)),
                     onKeyDown: (e) => { if (e && e.key === 'Enter') submitOtp(); },
-                    style: { width: 130, textAlign: 'center', fontSize: 18, letterSpacing: 6, padding: '6px 8px', boxSizing: 'border-box', border: '1px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.2))', borderRadius: 6, background: 'var(--dsw-alias-bg-layer-1, #fff)', color: 'var(--dsw-alias-label-primary, #222)' },
+                    style: { width: 130, textAlign: 'center', fontSize: 18, letterSpacing: 6, padding: '6px 8px', boxSizing: 'border-box', border: '1px solid var(--dsw-alias-border-l2, rgba(0,0,0,0.2))', borderRadius: 6, background: 'var(--dsw-alias-bg-layer-1, Canvas)', color: 'var(--dsw-alias-label-primary, CanvasText)' },
                   }),
                   h('button', { type: 'button', className: 'weread-btn weread-btn--solid', onClick: submitOtp, disabled: !/^\d{4}$/.test(String(otp || '').trim()), style: { ...styles.primaryBtn, marginTop: 0 } }, t('home.otpConfirm')),
                   pollMsg === 'otpWrong'
@@ -1654,13 +1661,13 @@
             ),
             h('div', { style: { display: 'flex', gap: 8 } },
               h('input', {
-                id: labelId, name: 'q', type: 'search', value: query, required: true, maxLength: 200,
+                id: labelId, className: 'weread-input', name: 'q', type: 'search', value: query, required: true, maxLength: 200,
                 placeholder: t('zlib.placeholder'), enterKeyHint: 'search', autoCapitalize: 'none', spellCheck: false,
                 onChange: (event) => changeQuery(event.target.value),
                 style: {
                   flex: 1, minWidth: 0, minHeight: 40, padding: '0 10px', borderRadius: 8,
                   border: '1px solid var(--dsw-alias-border-l2, #b4b4b4)',
-                  background: 'var(--dsw-alias-bg-layer-1, #fff)', color: 'var(--dsw-alias-label-primary, #222)',
+                  background: 'var(--dsw-alias-bg-layer-1, Canvas)', color: 'var(--dsw-alias-label-primary, CanvasText)',
                   font: 'inherit', fontSize: '1rem',
                 },
               }),
@@ -1835,6 +1842,7 @@
         const paths = {
           shelf: 'M4 4h5v15H4zM9 7h5v12H9zM15 6l4-1 3 13-4 1zM3 21h19',
           catalog: 'M6.5 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM8 8.5h8M8 12h8m-8 3.5h5',
+          auto: 'M4 5.5h16v11H4zM12 16.5v3m-4 0h8',
           light: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9ZM12 3v1.5m0 15V21M3 12h1.5m15 0H21M5.6 5.6l1 1m10.8 10.8 1 1M5.6 18.4l1-1m10.8-10.8 1-1',
           dark: 'M19.5 14.6a.5.5 0 0 1 .5.7A8 8 0 1 1 9.3 4.6a.5.5 0 0 1 .7.5 7.5 7.5 0 0 0 9.5 9.5Z',
           paper: 'M12 7.5C9.8 6 7 5.6 4.7 6.2 4 6.4 3.5 7 3.5 7.7v9.5c0 .7.6 1.1 1.3 1 2.6-.5 5.1 0 7.2 1.3 2.1-1.3 4.6-1.8 7.2-1.3.7.1 1.3-.3 1.3-1V7.7c0-.7-.5-1.3-1.2-1.5-2.3-.6-5.1-.2-7.3 1.3Zm0 0v12',
@@ -2110,7 +2118,7 @@
           showToc
             ? h('div', { style: {
                 position: 'absolute', inset: 0, zIndex: 5, display: 'flex', flexDirection: 'column',
-                background: 'var(--dsw-alias-bg-layer-1, #fff)', boxSizing: 'border-box',
+                background: 'var(--dsw-alias-bg-layer-1, Canvas)', boxSizing: 'border-box',
               } },
                 h('div', { style: { padding: '10px 12px', borderBottom: '1px solid var(--dsw-alias-border-l2)', background: 'var(--weread-toolbar)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                   h('span', { style: { fontSize: 14, fontWeight: 600 } }, t('reader.toc')),
@@ -2248,7 +2256,8 @@
         muted: { color: 'var(--dsw-alias-label-tertiary, #8a8a8a)' },
         primaryBtn: {
           marginTop: 16, padding: '0 16px', height: 36, borderRadius: 999, border: 'none',
-          background: 'var(--dsw-alias-button-primary-fill, #247bbf)', color: '#fff', cursor: 'pointer', fontSize: 13,
+          background: 'var(--dsw-alias-button-primary-fill, Highlight)',
+          color: 'var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-layer-1, HighlightText))', cursor: 'pointer', fontSize: 13,
         },
         ghostBtn: {
           padding: '0 10px', height: 28, borderRadius: 999, cursor: 'pointer', fontSize: 12,
