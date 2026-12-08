@@ -61,19 +61,13 @@
 dsh plugin --profile desktop add @quinn_hoo/weread
 ```
 
-也可以在 Harness 的插件管理里添加以下 GitHub 地址，或在终端运行命令。
-
-```sh
-dsh plugin --profile desktop add github:noahhqy-star/dsh-weread#v1.0.1
-```
-
-也可以在 [GitHub Releases](https://github.com/noahhqy-star/dsh-weread/releases) 下载 `weread-1.0.1.tgz`，用 `dsh plugin --profile desktop add ./weread-1.0.1.tgz` 安装。
+也可以从 [GitHub Releases](https://github.com/noahhqy-star/dsh-weread/releases/latest) 下载和 npm 同版本的 `.tgz` 安装包。在下载目录运行 `dsh plugin --profile desktop add ./weread-<版本号>.tgz`，将文件名替换成实际下载的文件名。
 
 需要使用 DeepSeek Harness 0.2.2-rc.2 或更高版本。独立运行 DSH CLI 时，需 Node.js 22 或更高版本。
 
 ## 发布维护
 
-推送到 `main` 后，GitHub Actions 会运行测试，并通过 npm Trusted Publishing 自动发布。发布号根据工作流编号递增，发布进度可以在 [GitHub Actions](https://github.com/noahhqy-star/dsh-weread/actions/workflows/publish-npm.yml) 查看。
+推送到 `main` 后，GitHub Actions 会运行测试，通过 npm Trusted Publishing 发布，并将同一版本的安装包上传到 GitHub Releases。发布号根据工作流编号递增，发布进度可以在 [GitHub Actions](https://github.com/noahhqy-star/dsh-weread/actions/workflows/publish-npm.yml) 查看。
 
 ## 说明与限制
 

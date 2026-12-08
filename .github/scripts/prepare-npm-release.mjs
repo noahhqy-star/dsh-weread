@@ -29,7 +29,10 @@ if (manifest.name !== expectedName) {
 // The run number is stable across retries. An older run must never replace latest.
 const version = `${major}.${minor}.${patch}`;
 const order = major - latestMajor || minor - latestMinor || patch - latestPatch;
-if (latest.gitHead === commit || order < 0) {
+if (latest.gitHead === commit) {
+  // Continue to GitHub if a previous attempt already published to npm.
+  await appendFile(output, `version=${latest.version}\n`);
+} else if (order < 0) {
   console.log(`Skipping ${version}. npm already serves ${latest.version}.`);
 } else if (order === 0) {
   throw new Error(`npm version ${version} belongs to a different commit`);
@@ -38,5 +41,5 @@ if (latest.gitHead === commit || order < 0) {
   const screenshotBase = `https://raw.githubusercontent.com/${repository}/${commit}/docs/screenshots/`;
   await writeFile('README.md', readme.replaceAll('](docs/screenshots/', `](${screenshotBase}`));
   await writeFile('package.json', JSON.stringify({ ...manifest, version, gitHead: commit }, null, 2) + '\n');
-  await appendFile(output, `version=${version}\n`);
+  await appendFile(output, `version=${version}\npublish=true\n`);
 }
